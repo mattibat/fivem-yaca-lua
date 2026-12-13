@@ -1,9 +1,5 @@
 <p align="center">
-  <img src="https://herocreative.de/images/hero-creative-studio-logo.webp?v=2" alt="Hero Creative Studio" />
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/github/downloads/Hero-Creative-Studio/fivem-yaca-lua/total?logo=github" alt="Downloads" />
+  <img src="https://img.shields.io/github/downloads/mattibat/fivem-yaca-lua/total?logo=github" alt="Downloads" />
 </p>
 
 As a sign of our commitment to supporting FiveM server owners, we fork and improve well-known but poorly maintained repositories and release them for free. Enjoy the scripts, and feel free to contribute yourself. If you find any bugs or have ideas for improvements, please let us know!
@@ -29,5 +25,5 @@ Before you start, make sure you have OneSync enabled and your server artifacts a
 
 ## Support
 
-If you see any bugs, contact us on discord: [Discord](https://discord.herocreative.de)
+If you see any bugs, feel free to open a github issue
 Every Report helps making this script work better for everyone
