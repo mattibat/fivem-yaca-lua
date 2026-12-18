@@ -291,6 +291,8 @@ YacaRedmKeyToHash = {
     DOWN = 0x05ca7c52, UP = 0x6319db71, LEFT = 0xa65ebab4, RIGHT = 0xdeb34313,
 }
 
+local rdrKeyBinds = {}
+
 ---@param key string
 ---@param onPressed function|nil
 ---@param onReleased function|nil
@@ -303,14 +305,20 @@ function YacaRegisterRdrKeyBind(key, onPressed, onReleased)
         return
     end
 
+    rdrKeyBinds[#rdrKeyBinds + 1] = { hash = keyHash, onPressed = onPressed, onReleased = onReleased }
+    if #rdrKeyBinds > 1 then return end
+
     Citizen.CreateThread(function()
         while true do
-            DisableControlAction(0, keyHash, true)
-            if onPressed and IsDisabledControlJustPressed(0, keyHash) then
-                onPressed()
-            end
-            if onReleased and IsDisabledControlJustReleased(0, keyHash) then
-                onReleased()
+            for i = 1, #rdrKeyBinds do
+                local bind = rdrKeyBinds[i]
+                DisableControlAction(0, bind.hash, true)
+                if bind.onPressed and IsDisabledControlJustPressed(0, bind.hash) then
+                    Citizen.CreateThreadNow(bind.onPressed)
+                end
+                if bind.onReleased and IsDisabledControlJustReleased(0, bind.hash) then
+                    Citizen.CreateThreadNow(bind.onReleased)
+                end
             end
             Citizen.Wait(0)
         end
