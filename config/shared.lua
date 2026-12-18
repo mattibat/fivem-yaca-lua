@@ -114,6 +114,7 @@ YacaSharedConfig = {
     airborne = {
         -- Enable the airborne voice filter for crew in the same aircraft. (FiveM only)
         enabled = false,
+        radio = true,
         -- Vehicle classes that count as aircraft (15 = Helicopters, 16 = Planes).
         vehicleClasses = { 15, 16 },
     },

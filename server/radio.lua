@@ -24,9 +24,9 @@ function YacaServerRadio:registerEvents()
         self:radioChannelMute(source, channel, state)
     end)
 
-    RegisterNetEvent("server:yaca:radioTalking", function(state, channel, distanceToTower)
+    RegisterNetEvent("server:yaca:radioTalking", function(state, channel, distanceToTower, airborne)
         distanceToTower = distanceToTower or -1
-        self:radioTalkingState(source, state, channel, distanceToTower)
+        self:radioTalkingState(source, state, channel, distanceToTower, airborne == true)
     end)
 end
 
@@ -241,7 +241,7 @@ function YacaServerRadio:radioChannelMute(src, channel, state)
     TriggerEvent("yaca:external:changedRadioMuteState", src, channel, freqMap[src].muted)
 end
 
-function YacaServerRadio:radioTalkingState(src, state, channel, distanceToTower)
+function YacaServerRadio:radioTalkingState(src, state, channel, distanceToTower, airborne)
     local player = YacaServer:getPlayer(src)
     if not player or not player.radioSettings.activated then return end
 
@@ -288,7 +288,7 @@ function YacaServerRadio:radioTalkingState(src, state, channel, distanceToTower)
 
     YacaTriggerClientEvent(
         "client:yaca:radioTalking", targets,
-        src, radioFrequency, state, radioInfos, distanceToTower, senderPos
+        src, radioFrequency, state, radioInfos, distanceToTower, senderPos, airborne == true
     )
 
     if YacaServer.serverConfig.useWhisper then

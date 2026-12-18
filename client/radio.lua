@@ -139,7 +139,7 @@ function YacaRadio:registerEvents()
         self:setRadioFrequency(channel, frequency)
     end)
 
-    RegisterNetEvent("client:yaca:radioTalking", function(target, frequency, state, infos, senderDistanceToTower, senderPosition)
+    RegisterNetEvent("client:yaca:radioTalking", function(target, frequency, state, infos, senderDistanceToTower, senderPosition, senderAirborne)
         senderDistanceToTower = senderDistanceToTower or -1
         senderPosition = senderPosition or { 0, 0, 0 }
 
@@ -166,7 +166,8 @@ function YacaRadio:registerEvents()
             local errorLevel = self:getErrorLevelFromDistance(ownDistanceToTowerOrSender, senderDistanceToTower)
             YacaClient:setPlayersCommType(
                 player, YacaFilterEnum.RADIO, state, channel,
-                nil, CommDeviceMode.RECEIVER, CommDeviceMode.SENDER, errorLevel
+                nil, CommDeviceMode.RECEIVER, CommDeviceMode.SENDER, errorLevel,
+                nil, nil, senderAirborne == true
             )
         end
 
@@ -825,7 +826,8 @@ end
 
 function YacaRadio:sendRadioRequestToServer(channel)
     local distanceToTower = self:getNearestRadioTower() or -1
-    TriggerServerEvent("server:yaca:radioTalking", true, channel, distanceToTower)
+    local airborne = YacaClient:isAirborneVehicle(YacaCache.vehicle) and YacaClient.sharedConfig.airborne.radio
+    TriggerServerEvent("server:yaca:radioTalking", true, channel, distanceToTower, airborne)
 end
 
 function YacaRadio:updateRadioChannelData(channel)

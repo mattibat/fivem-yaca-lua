@@ -378,7 +378,7 @@ function YacaClient:isCommTypeValid(commType)
     return false
 end
 
-function YacaClient:setPlayersCommType(players, commType, state, channel, range, ownMode, otherPlayersMode, errorLevel, speakerSettings, speakerClient)
+function YacaClient:setPlayersCommType(players, commType, state, channel, range, ownMode, otherPlayersMode, errorLevel, speakerSettings, speakerClient, airborne)
     if type(players) ~= "table" or players.clientId then
         players = { players }
     end
@@ -431,6 +431,10 @@ function YacaClient:setPlayersCommType(players, commType, state, channel, range,
 
     if type(speakerClient) == "number" then
         protocol.speaker_client_id = speakerClient
+    end
+
+    if type(airborne) == "boolean" then
+        protocol.airborne = airborne
     end
 
     self:sendWebsocket({
