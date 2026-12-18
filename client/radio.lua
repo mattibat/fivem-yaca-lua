@@ -679,10 +679,13 @@ function YacaRadio:anyChannelTalking()
     return false
 end
 
-function YacaRadio:startTalkingVisuals()
+function YacaRadio:startTalkingVisuals(channel)
     local animCfg = YacaClient.sharedConfig.radioSettings.animation
     if animCfg and animCfg.dictionary and animCfg.name then
-        if YacaRequestAnimDict(animCfg.dictionary, 1500) then
+        local loaded = YacaRequestAnimDict(animCfg.dictionary, 1500)
+        if not self.talkingInChannels[channel] then return false end
+
+        if loaded then
             TaskPlayAnim(
                 YacaCache.ped,
                 animCfg.dictionary,
@@ -696,23 +699,31 @@ function YacaRadio:startTalkingVisuals()
     end
 
     local propCfg = YacaClient.sharedConfig.radioSettings.propWhileTalking
-    if not propCfg or propCfg.prop == false then return end
+    if not propCfg or propCfg.prop == false then return true end
 
     local createMode = propCfg.createMode or "stateBag"
     if createMode == "stateBag" then
         LocalPlayer.state:set(YACA_STATE_RADIO_PROP, true, true)
-    elseif createMode == "client" then
-        if not self.currentRadioProp then
-            self.currentRadioProp = YacaCreateProp(
-                YacaCache.ped,
-                propCfg.prop,
-                propCfg.boneId,
-                propCfg.position,
-                propCfg.rotation,
-                true
-            )
+    elseif createMode == "client" and not self.currentRadioProp then
+        local prop = YacaCreateProp(
+            YacaCache.ped,
+            propCfg.prop,
+            propCfg.boneId,
+            propCfg.position,
+            propCfg.rotation,
+            true
+        )
+
+        if not self.talkingInChannels[channel] then
+            if prop and DoesEntityExist(prop) then DeleteEntity(prop) end
+            SetModelAsNoLongerNeeded(propCfg.prop)
+            return false
         end
+
+        self.currentRadioProp = prop
     end
+
+    return true
 end
 
 function YacaRadio:stopTalkingVisuals(_channel)
@@ -789,7 +800,7 @@ function YacaRadio:radioTalkingStart(state, channel)
         self:radioTalkingStateToPlugin(true, channel)
     end
 
-    self:startTalkingVisuals()
+    if not self:startTalkingVisuals(channel) then return end
 
     if YacaSaltyChatBridge then
         YacaSaltyChatBridge:handleRadioTalkingStateChange(true, channel)
