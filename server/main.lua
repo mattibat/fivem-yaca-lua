@@ -120,6 +120,8 @@ function YacaServer:connectToVoice(src)
             mutedOnPhone = false,
             inCallWith = {},
             emittedPhoneSpeaker = {},
+            phoneSpeakerListeners = {},
+            phoneSpeakerRelays = {},
             ghosting = false,
         },
         radioSettings = {

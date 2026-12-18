@@ -71,6 +71,18 @@ function YacaPhone:registerEvents()
         YacaClient:setPlayersCommType(commTargets, YacaFilterEnum.PHONE, state, nil, nil, ownMode, CommDeviceMode.RECEIVER)
     end)
 
+    RegisterNetEvent("client:yaca:phoneSpeakerRelay", function(bystanderClientIds, holderClientId, state)
+        local commTargets = withoutOwnClientId(bystanderClientIds or {})
+        if #commTargets == 0 then return end
+
+        YacaClient:setPlayersCommType(
+            commTargets, YacaFilterEnum.PHONE_SPEAKER, state,
+            nil, YacaClient.sharedConfig.maxPhoneSpeakerRange,
+            CommDeviceMode.RECEIVER, CommDeviceMode.SENDER,
+            nil, nil, state and holderClientId or nil
+        )
+    end)
+
     RegisterNetEvent("client:yaca:phoneMute", function(targetID, state, onCallStop)
         onCallStop = onCallStop or false
 

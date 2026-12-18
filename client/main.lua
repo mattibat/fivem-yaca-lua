@@ -949,30 +949,28 @@ function YacaClient:canHearThroughWorld(distance, range, muffleIntensity, vertic
 end
 
 function YacaClient:handlePhoneSpeakerEmit(playersToPhoneSpeaker, phoneSpeakerHolders)
-    if self.useWhisper then
-        local phoneSpeakerActive = YacaPhone and YacaPhone.phoneSpeakerActive
-        local inCallSize = YacaPhone and next(YacaPhone.inCallWith) ~= nil
+    local phoneSpeakerActive = YacaPhone and YacaPhone.phoneSpeakerActive
+    local inCallSize = YacaPhone and next(YacaPhone.inCallWith) ~= nil
 
-        if (phoneSpeakerActive and inCallSize) or ((not phoneSpeakerActive or not inCallSize) and next(self.currentlySendingPhoneSpeakerSender) ~= nil) then
-            local playersToNotReceive = {}
-            local playersNeedsReceive = {}
+    if (phoneSpeakerActive and inCallSize) or ((not phoneSpeakerActive or not inCallSize) and next(self.currentlySendingPhoneSpeakerSender) ~= nil) then
+        local playersToNotReceive = {}
+        local playersNeedsReceive = {}
 
-            for id in pairs(self.currentlySendingPhoneSpeakerSender) do
-                if not playersToPhoneSpeaker[id] then
-                    playersToNotReceive[#playersToNotReceive + 1] = id
-                end
+        for id in pairs(self.currentlySendingPhoneSpeakerSender) do
+            if not playersToPhoneSpeaker[id] then
+                playersToNotReceive[#playersToNotReceive + 1] = id
             end
-            for id in pairs(playersToPhoneSpeaker) do
-                if not self.currentlySendingPhoneSpeakerSender[id] then
-                    playersNeedsReceive[#playersNeedsReceive + 1] = id
-                end
+        end
+        for id in pairs(playersToPhoneSpeaker) do
+            if not self.currentlySendingPhoneSpeakerSender[id] then
+                playersNeedsReceive[#playersNeedsReceive + 1] = id
             end
+        end
 
-            self.currentlySendingPhoneSpeakerSender = playersToPhoneSpeaker
+        self.currentlySendingPhoneSpeakerSender = playersToPhoneSpeaker
 
-            if #playersNeedsReceive > 0 or #playersToNotReceive > 0 then
-                TriggerServerEvent("server:yaca:phoneSpeakerEmitWhisper", playersNeedsReceive, playersToNotReceive)
-            end
+        if #playersNeedsReceive > 0 or #playersToNotReceive > 0 then
+            TriggerServerEvent("server:yaca:phoneSpeakerEmitWhisper", playersNeedsReceive, playersToNotReceive)
         end
     end
 
@@ -1083,7 +1081,6 @@ function YacaClient:calcPlayers()
     local maxPhoneSpeakerRange = self.sharedConfig.maxPhoneSpeakerRange
     local serverId = YacaCache.serverId
     local defaultVoiceRange = self.defaultVoiceRange
-    local useWhisper = self.useWhisper
     local localVehicleIsAirborne = self:isAirborneVehicle(localPlayerVehicle)
     local ghosting = YacaGhosting
     local ghostReach = ghosting and ghosting.isGhosting and ghosting:getReach()
@@ -1165,7 +1162,7 @@ function YacaClient:calcPlayers()
                 end
 
                 if distanceToPlayer <= maxPhoneSpeakerRange then
-                    if useWhisper and phoneSpeakerActive then
+                    if phoneSpeakerActive then
                         playersToPhoneSpeaker[remoteId] = true
                     end
 
