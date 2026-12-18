@@ -24,9 +24,9 @@ function YacaServerRadio:registerEvents()
         self:radioChannelMute(source, channel, state)
     end)
 
-    RegisterNetEvent("server:yaca:radioTalking", function(state, channel, distanceToTower, airborne)
-        distanceToTower = distanceToTower or -1
-        self:radioTalkingState(source, state, channel, distanceToTower, airborne == true)
+    RegisterNetEvent("server:yaca:radioTalking", function(state, channel, airborne)
+        if type(state) ~= "boolean" or type(channel) ~= "number" then return end
+        self:radioTalkingState(source, state, channel, airborne == true)
     end)
 end
 
@@ -241,12 +241,30 @@ function YacaServerRadio:radioChannelMute(src, channel, state)
     TriggerEvent("yaca:external:changedRadioMuteState", src, channel, freqMap[src].muted)
 end
 
-function YacaServerRadio:radioTalkingState(src, state, channel, distanceToTower, airborne)
+local RADIO_TALKING_MIN_INTERVAL_MS = 200
+
+local function getNearestTowerDistance(position)
+    local nearest = math.huge
+    for _, coords in ipairs(YacaServer.towerConfig.towerPositions) do
+        local distance = #(position - vector3(coords[1], coords[2], coords[3]))
+        if distance < nearest then nearest = distance end
+    end
+    return nearest
+end
+
+function YacaServerRadio:radioTalkingState(src, state, channel, airborne)
     local player = YacaServer:getPlayer(src)
     if not player or not player.radioSettings.activated then return end
 
     local radioFrequency = player.radioSettings.frequencies[channel]
     if not radioFrequency or radioFrequency == "0" then return end
+
+    if state then
+        local now = GetGameTimer()
+        local lastTalkingAt = player.radioSettings.lastTalkingAt
+        if now - (lastTalkingAt[channel] or 0) < RADIO_TALKING_MIN_INTERVAL_MS then return end
+        lastTalkingAt[channel] = now
+    end
 
     local getPlayers = self.radioFrequencyMap[radioFrequency]
     if not getPlayers then return end
@@ -285,6 +303,7 @@ function YacaServerRadio:radioTalkingState(src, state, channel, distanceToTower,
     if skipAll then targets = {} end
 
     local senderPos = GetEntityCoords(GetPlayerPed(tostring(src)))
+    local distanceToTower = state and getNearestTowerDistance(senderPos) or -1
 
     YacaTriggerClientEvent(
         "client:yaca:radioTalking", targets,

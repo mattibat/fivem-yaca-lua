@@ -129,6 +129,7 @@ function YacaServer:connectToVoice(src)
             hasLong = true,
             frequencies = {},
             permittedRadioFrequencies = {},
+            lastTalkingAt = {},
         },
         voicePlugin = nil,
     }

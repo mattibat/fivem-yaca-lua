@@ -775,7 +775,7 @@ function YacaRadio:radioTalkingStart(state, channel)
                 self:radioTalkingStateToPlugin(false, channel)
             end
 
-            TriggerServerEvent("server:yaca:radioTalking", false, channel, -1)
+            TriggerServerEvent("server:yaca:radioTalking", false, channel)
             TriggerEvent("yaca:external:isRadioTalking", false, channel)
 
             self:stopTalkingVisuals(channel)
@@ -825,9 +825,8 @@ function YacaRadio:radioTalkingStart(state, channel)
 end
 
 function YacaRadio:sendRadioRequestToServer(channel)
-    local distanceToTower = self:getNearestRadioTower() or -1
     local airborne = YacaClient:isAirborneVehicle(YacaCache.vehicle) and YacaClient.sharedConfig.airborne.radio
-    TriggerServerEvent("server:yaca:radioTalking", true, channel, distanceToTower, airborne)
+    TriggerServerEvent("server:yaca:radioTalking", true, channel, airborne)
 end
 
 function YacaRadio:updateRadioChannelData(channel)
