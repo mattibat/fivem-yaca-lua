@@ -152,34 +152,45 @@ function YacaPhone:registerStateBagHandlers()
             self.phoneSpeakerActive = value ~= nil
         end
 
-        self:removePhoneSpeakerFromEntity(playerSource)
+        local memberIds = value
+        if value ~= nil and type(value) ~= "table" then
+            memberIds = { value }
+        end
 
-        if value ~= nil then
-            local memberIds = value
-            if type(value) ~= "table" then
-                memberIds = { value }
-            end
+        self:removePhoneSpeakerFromEntity(playerSource, memberIds)
+
+        if memberIds then
             YacaClient:setPlayerVariable(playerSource, "phoneCallMemberIds", memberIds)
         end
     end)
 end
 
-function YacaPhone:removePhoneSpeakerFromEntity(player)
+function YacaPhone:removePhoneSpeakerFromEntity(player, keepMemberIds)
     local entityData = YacaClient:getPlayerByID(player)
     if not entityData or not entityData.phoneCallMemberIds then return end
 
+    local keep = {}
+    for _, memberId in ipairs(keepMemberIds or {}) do keep[memberId] = true end
+
+    local applied = YacaClient.currentlyPhoneSpeakerApplied
     local playersToSet = {}
     for _, phoneCallMemberId in ipairs(entityData.phoneCallMemberIds) do
-        local phoneCallMember = YacaClient:getPlayerByID(phoneCallMemberId)
-        if phoneCallMember then
-            playersToSet[#playersToSet + 1] = phoneCallMember
+        if not keep[phoneCallMemberId] and applied[phoneCallMemberId] == entityData.clientId then
+            applied[phoneCallMemberId] = nil
+
+            local phoneCallMember = YacaClient:getPlayerByID(phoneCallMemberId)
+            if phoneCallMember then
+                playersToSet[#playersToSet + 1] = phoneCallMember
+            end
         end
     end
 
-    YacaClient:setPlayersCommType(
-        playersToSet, YacaFilterEnum.PHONE_SPEAKER, false,
-        nil, nil, CommDeviceMode.RECEIVER, CommDeviceMode.SENDER
-    )
+    if #playersToSet > 0 then
+        YacaClient:setPlayersCommType(
+            playersToSet, YacaFilterEnum.PHONE_SPEAKER, false,
+            nil, nil, CommDeviceMode.RECEIVER, CommDeviceMode.SENDER
+        )
+    end
 
     entityData.phoneCallMemberIds = nil
 end
