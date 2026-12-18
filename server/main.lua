@@ -250,6 +250,10 @@ function YacaServer:handlePlayerDisconnect(src)
 
     self.initRetry[src] = nil
 
+    if self.sharedConfig.saltyChatBridge then
+        YacaServerSaltyChatBridge:handlePlayerDisconnect(src)
+    end
+
     if player.voiceSettings and player.voiceSettings.ingameName then
         self.nameSet[player.voiceSettings.ingameName] = nil
     end
@@ -279,6 +283,16 @@ function YacaServer:handlePlayerDisconnect(src)
 
     TriggerClientEvent("client:yaca:disconnect", -1, src)
     self.players[src] = nil
+
+    for callTargetId, callTarget in pairs(self.players) do
+        if callTarget.voiceSettings.inCallWith[src] then
+            callTarget.voiceSettings.inCallWith[src] = nil
+
+            if Player(callTargetId).state[YACA_STATE_PHONE_SPEAKER] then
+                YacaServerPhone:enablePhoneSpeaker(callTargetId, true)
+            end
+        end
+    end
 end
 
 function YacaServer:changePlayerAliveStatus(src, alive)

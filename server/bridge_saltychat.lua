@@ -134,13 +134,21 @@ function YacaServerSaltyChatBridge:removePlayerFromCall(callIdentifier, playerHa
         end
     end
 
-    self.callMap[callIdentifier] = nowInCall
+    self.callMap[callIdentifier] = next(nowInCall) and nowInCall or nil
 
     for player in pairs(removedFromCall) do
         for otherPlayer in pairs(beforeInCall) do
             if player ~= otherPlayer then
                 YacaServerPhone:callPlayer(player, otherPlayer, false)
             end
+        end
+    end
+end
+
+function YacaServerSaltyChatBridge:handlePlayerDisconnect(src)
+    for callIdentifier, playersInCall in pairs(self.callMap) do
+        if playersInCall[src] then
+            self:removePlayerFromCall(callIdentifier, src)
         end
     end
 end
