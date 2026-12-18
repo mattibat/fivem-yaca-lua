@@ -139,10 +139,6 @@ function YacaServer:connectToVoice(src)
 end
 
 function YacaServer:registerExports()
-    exports("isEnabled", function()
-        return GetConvarBool("yaca_enabled", true)
-    end)
-
     exports("connectToVoice", function(src) self:connectToVoice(src) end)
 
     exports("getPlayerAliveStatus", function(playerId)
@@ -458,8 +454,12 @@ function YacaServer:addNewPlayer(src, clientId, tsUniqueIdentifier)
     end
 end
 
+exports("isEnabled", function() return GetConvarBool("yaca_enabled", true) end)
+
 Citizen.CreateThread(function()
-    if YacaMeetsServerRequirements() then
+    if not GetConvarBool("yaca_enabled", true) then
+        print("[YaCA] YaCA is disabled. Exiting...")
+    elseif YacaMeetsServerRequirements() then
         initializeServer()
     end
 end)

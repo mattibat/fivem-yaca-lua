@@ -1283,7 +1283,6 @@ function YacaClient:registerRdrKeybindings()
 end
 
 function YacaClient:registerExports()
-    exports("isEnabled", function() return GetConvarBool("yaca_enabled", true) end)
     exports("getVoiceRange", function(serverId) return self:getVoiceRange(serverId) end)
     exports("getVoiceRanges", function() return self.sharedConfig.voiceRange.ranges end)
     exports("changeVoiceRange", function(increase) self:changeVoiceRange(increase) end)
@@ -1516,6 +1515,8 @@ function YacaClient:registerEvents()
         self.spectatingPlayer = false
     end)
 end
+
+exports("isEnabled", function() return GetConvarBool("yaca_enabled", true) end)
 
 if GetConvarBool("yaca_enabled", true) then
     Citizen.CreateThread(function()
