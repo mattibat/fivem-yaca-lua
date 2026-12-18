@@ -1,8 +1,34 @@
 YacaServerPhone = {}
 
+local MAX_EMIT_TARGETS = 64
+local POSITION_TOLERANCE = 10.0
+
 local function initServerPhoneModule()
     YacaServerPhone:registerEvents()
     YacaServerPhone:registerExports()
+end
+
+local function getPhoneSpeakerRange()
+    return YacaServer.sharedConfig.maxPhoneSpeakerRange
+end
+
+local function getVoiceRange(playerId)
+    return YacaServer:getPlayerVoiceRange(playerId)
+end
+
+local function sanitizeTargets(src, targetIds, getRange)
+    local result = {}
+    if type(targetIds) ~= "table" then return result end
+
+    local srcCoords = getRange and GetEntityCoords(GetPlayerPed(src))
+    for i = 1, math.min(#targetIds, MAX_EMIT_TARGETS) do
+        local targetId = tonumber(targetIds[i])
+        if targetId and targetId ~= src and YacaServer:getPlayer(targetId)
+            and (not getRange or #(GetEntityCoords(GetPlayerPed(targetId)) - srcCoords) <= getRange(targetId) + POSITION_TOLERANCE) then
+            result[#result + 1] = targetId
+        end
+    end
+    return result
 end
 
 function YacaServerPhone:registerEvents()
@@ -11,11 +37,14 @@ function YacaServerPhone:registerEvents()
         local player = YacaServer:getPlayer(src)
         if not player then return end
 
+        enableForTargets = sanitizeTargets(src, enableForTargets, getPhoneSpeakerRange)
+        disableForTargets = sanitizeTargets(src, disableForTargets)
+
         local listeners = player.voiceSettings.phoneSpeakerListeners
-        for _, targetID in ipairs(enableForTargets or {}) do
-            if YacaServer:getPlayer(targetID) then listeners[targetID] = true end
+        for _, targetID in ipairs(enableForTargets) do
+            listeners[targetID] = true
         end
-        for _, targetID in ipairs(disableForTargets or {}) do
+        for _, targetID in ipairs(disableForTargets) do
             listeners[targetID] = nil
         end
 
@@ -23,10 +52,10 @@ function YacaServerPhone:registerEvents()
             for callTarget in pairs(player.voiceSettings.inCallWith) do
                 if YacaServer:getPlayer(callTarget) then
                     local enableFor, disableFor = {}, {}
-                    for _, targetID in ipairs(enableForTargets or {}) do
+                    for _, targetID in ipairs(enableForTargets) do
                         if targetID ~= callTarget then enableFor[#enableFor + 1] = targetID end
                     end
-                    for _, targetID in ipairs(disableForTargets or {}) do
+                    for _, targetID in ipairs(disableForTargets) do
                         if targetID ~= callTarget then disableFor[#disableFor + 1] = targetID end
                     end
 
@@ -50,7 +79,10 @@ function YacaServerPhone:registerEvents()
         local player = YacaServer:getPlayer(src)
         if not player then return end
 
-        if enableForTargets and #enableForTargets > 0 then
+        enableForTargets = sanitizeTargets(src, enableForTargets, getVoiceRange)
+        disableForTargets = sanitizeTargets(src, disableForTargets)
+
+        if #enableForTargets > 0 then
             local relayedCallTargets = {}
 
             for callTarget in pairs(player.voiceSettings.inCallWith) do
@@ -90,7 +122,7 @@ function YacaServerPhone:registerEvents()
             end
         end
 
-        if disableForTargets and #disableForTargets > 0 then
+        if #disableForTargets > 0 then
             self:dropPhoneHearAround(src, disableForTargets)
         end
     end)
