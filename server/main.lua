@@ -456,5 +456,7 @@ function YacaServer:addNewPlayer(src, clientId, tsUniqueIdentifier)
 end
 
 Citizen.CreateThread(function()
-    initializeServer()
+    if YacaMeetsServerRequirements() then
+        initializeServer()
+    end
 end)

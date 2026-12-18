@@ -86,6 +86,25 @@ function YacaCheckVersion()
     end, "GET", "", { ["User-Agent"] = "yaca-voice" })
 end
 
+local MIN_LEGACY_SERVER_BUILD = 27092
+
+function YacaMeetsServerRequirements()
+    local build = tonumber(GetConvar("version", ""):match("v1%.0%.0%.(%d+)"))
+    if not build then return true end
+
+    if build < MIN_LEGACY_SERVER_BUILD then
+        print(("[YaCA] Server build %d is too old, at least %d is required."):format(build, MIN_LEGACY_SERVER_BUILD))
+        return false
+    end
+
+    if GetConvar("onesync", "off") == "off" then
+        print("[YaCA] OneSync is required, please enable it in your server config.")
+        return false
+    end
+
+    return true
+end
+
 ---@param eventName string
 ---@param targetIds number|table
 ---@vararg any

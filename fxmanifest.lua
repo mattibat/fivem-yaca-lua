@@ -7,11 +7,6 @@ author 'MineMalox, LuftigerLuca & C0kkie | lua dist by Hero Creative Studio'
 version '1.0.5'
 description 'YACA Voice Integration for FiveM & RedM'
 
-dependencies {
-    '/server:7290',
-    '/onesync',
-}
-
 ui_page 'web/index.html'
 
 files {
