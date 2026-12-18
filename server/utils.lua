@@ -115,7 +115,9 @@ function YacaTriggerClientEvent(eventName, targetIds, ...)
 
     if #targetIds < 1 then return end
 
+    local payload = msgpack.pack_args(...)
+    local payloadLength = #payload
     for _, targetId in ipairs(targetIds) do
-        TriggerClientEvent(eventName, targetId, ...)
+        TriggerClientEventInternal(eventName, targetId, payload, payloadLength)
     end
 end
